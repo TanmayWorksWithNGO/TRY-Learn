@@ -51,7 +51,14 @@ label { display:block; margin:12px 0 3px; font-weight:600; }
 .landing { position:relative; min-height:100vh; background:var(--olive); color:var(--cream); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:28px; }
 .landing h1 { font-size:clamp(1.9rem, 6vw, 3rem); font-weight:800; max-width:640px; }
 .landing p { font-style:italic; font-size:1.15rem; max-width:520px; margin:14px 0 28px; }
-
+.landing {
+  background-color: var(--olive);
+  background-image:
+    linear-gradient(rgba(85, 107, 47, 0.82), rgba(70, 88, 31, 0.9)),
+    url("images/background.jpg");
+  background-size: cover;
+  background-position: center;
+}
 /* ---------- Sign-up, login, class pick ---------- */
 .panel { position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:62px 18px 18px; background:var(--bg); }
 .box { background:var(--card); border:2px solid var(--line); border-radius:24px; padding:20px; width:100%; max-width:440px; }
