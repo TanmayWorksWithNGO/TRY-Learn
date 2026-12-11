@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transforming Rural Youth NGO Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================
+   Colours
+   Light: cream page, olive buttons.
+   Dark:  olive page, yellow buttons so they stand out.
+   ========================================================== */
+:root { --olive:#556B2F; --olive-deep:#46581F; --cream:#F7F1E3; --gold:#F2B705; --gold-ink:#3A3000; --side-w:272px; }
+
+[data-theme="light"] {
+  --bg:var(--cream); --card:#FFFBF0; --text:#2B3318; --muted:#6B6F55; --line:#E2D8BA;
+  --hero:var(--olive); --side:var(--olive);
+  --btn:var(--olive); --btn-text:#fff;
+}
+[data-theme="dark"] {
+  --bg:var(--olive); --card:#62793A; --text:var(--cream); --muted:#E0E6CB; --line:#7A9247;
+  --hero:var(--olive-deep); --side:var(--olive-deep);
+  --btn:var(--gold); --btn-text:var(--gold-ink);
+}
+
+/* ---------- Base ---------- */
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:18px/1.45 "Baloo 2", system-ui, sans-serif; }
+h1, h2, h3 { margin:.2em 0; line-height:1.15; }
+button { font:inherit; cursor:pointer; }
+input, select, textarea { font:inherit; width:100%; padding:12px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--text); }
+:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+label { display:block; margin:12px 0 3px; font-weight:600; }
+.hidden { display:none !important; }
+
+/* ---------- Buttons ---------- */
+.btn { background:var(--btn); color:var(--btn-text); border:0; border-radius:16px; padding:12px 28px; font-weight:800; font-size:1.05rem; }
+.btn.gold { background:var(--gold); color:var(--gold-ink); }
+.round { width:46px; height:46px; border-radius:50%; border:0; background:var(--btn); color:var(--btn-text); font-size:1.2rem; flex:none; }
+
+/* ---------- Language switch ---------- */
+.lang { position:absolute; top:12px; right:12px; display:flex; background:#00000033; border-radius:20px; padding:3px; z-index:15; }
+.lang button { border:0; background:none; color:#fff; border-radius:16px; padding:3px 12px; font-weight:800; }
+.lang button.on { background:var(--gold); color:var(--gold-ink); }
+
+/* ---------- Landing ---------- */
+.landing { position:relative; min-height:100vh; background:var(--olive); color:var(--cream); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:28px; }
+.landing h1 { font-size:clamp(1.9rem, 6vw, 3rem); font-weight:800; max-width:640px; }
+.landing p { font-style:italic; font-size:1.15rem; max-width:520px; margin:14px 0 28px; }
+
+/* ---------- Sign-up, login, class pick ---------- */
+.panel { position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:62px 18px 18px; background:var(--bg); }
+.box { background:var(--card); border:2px solid var(--line); border-radius:24px; padding:20px; width:100%; max-width:440px; }
+.switch { display:flex; background:var(--line); border-radius:14px; padding:4px; }
+.switch button { flex:1; border:0; border-radius:11px; padding:9px; background:none; color:var(--text); font-weight:600; }
+.switch button.on { background:var(--btn); color:var(--btn-text); }
+.password-row { position:relative; }
+.password-row input { padding-right:84px; }
+.password-row button { position:absolute; right:8px; top:50%; transform:translateY(-50%); border:0; background:none; color:var(--text); font-weight:800; text-decoration:underline; }
+.rules { list-style:none; padding:0; margin:6px 0; font-size:.85rem; color:var(--muted); }
+.rules li.ok { color:#2E8B3E; font-weight:600; }
+[data-theme="dark"] .rules li.ok { color:var(--gold); }
+.agree { display:flex; gap:10px; align-items:center; font-weight:400; }
+.agree input { width:22px; height:22px; flex:none; }
+.link { background:none; border:0; padding:0; color:inherit; text-decoration:underline; font-weight:800; }
+.err { color:#C0392B; margin-top:8px; font-weight:600; }
+[data-theme="dark"] .err { color:#FFD9A0; }
+.classes { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+.classes button { background:var(--btn); color:var(--btn-text); border:0; border-radius:20px; padding:26px 8px; font-size:1.5rem; font-weight:800; }
+
+/* ---------- Terms pop-up ---------- */
+.modal { position:fixed; inset:0; background:#000A; z-index:60; display:flex; align-items:center; justify-content:center; padding:16px; }
+.modal .sheet { background:var(--card); color:var(--text); border-radius:22px; max-width:520px; width:100%; max-height:86vh; display:flex; flex-direction:column; padding:18px; }
+.modal .scroll { overflow-y:auto; margin:8px 0 12px; }
+
+/* ---------- Layout: banner, sidebar, page ---------- */
+.banner { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:220px; padding:60px 24px 24px; background-color:var(--hero); color:#fff; border-radius:0 0 34px 34px; overflow:hidden;
+  background-image:radial-gradient(circle at 12% 115%, #ffffff1c 0 95px, transparent 96px), radial-gradient(circle at 62% -35%, #ffffff16 0 130px, transparent 131px); }
+.banner h1 { margin:0; max-width:430px; font-size:clamp(1.5rem, 5vw, 2.4rem); font-weight:800; letter-spacing:.03em; text-transform:uppercase; }
+.banner small { display:block; margin-top:8px; color:var(--gold); font-weight:800; letter-spacing:.08em; }
+.banner .art { width:min(44%, 330px); flex:none; }
+
+.menu-btn { position:fixed; top:10px; left:10px; z-index:25; width:44px; height:44px; border-radius:50%; border:0; background:var(--gold); color:var(--gold-ink); font-size:1.6rem; font-weight:800; line-height:1; }
+.side { position:fixed; top:0; bottom:0; left:0; width:var(--side-w); z-index:40; overflow-y:auto; background:var(--side); color:var(--gold); border-right:3px solid var(--gold); transform:translateX(-100%); transition:transform .2s; }
+.side.open { transform:none; }
+.veil { position:fixed; inset:0; background:#0006; z-index:30; }
+.profile { display:flex; gap:12px; align-items:center; padding:18px 16px; border-bottom:2px solid #F2B70555; font-weight:800; }
+.avatar { width:50px; height:50px; border-radius:50%; background:var(--gold); color:var(--gold-ink); display:grid; place-items:center; font-size:1.4rem; flex:none; }
+.profile small { display:block; font-weight:600; opacity:.9; line-height:1.3; }
+.side nav button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--gold); font-weight:800; padding:11px 16px; }
+.side nav button.on, .side nav button:hover { background:#00000030; }
+.side hr { border:0; border-top:2px solid #F2B70555; margin:8px 0; }
+
+main { padding:16px; max-width:860px; margin:0 auto; }
+@media (min-width:900px) {
+  .side { transform:none; }
+  .menu-btn, .veil { display:none !important; }
+  .banner, main { margin-left:var(--side-w); }
+  main { max-width:none; padding:22px 30px; }
+}
+@media (max-width:560px) {
+  .banner { flex-direction:column; align-items:flex-start; }
+  .banner .art { width:100%; max-width:300px; align-self:center; }
+}
+
+/* ---------- Dashboard parts ---------- */
+.welcome { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; padding:20px; border-radius:24px; background:var(--hero); color:#fff; }
+.welcome h2 { font-size:1.6rem; }
+.welcome p { margin:0; opacity:.9; }
+.welcome svg { width:110px; flex:none; }
+.card { background:var(--card); border:2px solid var(--line); border-radius:20px; padding:16px; margin-bottom:14px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.meter { height:16px; background:var(--line); border-radius:10px; overflow:hidden; }
+.meter i { display:block; height:100%; background:var(--gold); border-radius:10px; }
+.cal { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; font-size:.9rem; }
+.cal b { color:var(--muted); font-size:.75rem; }
+.cal span { padding:5px 0; border-radius:10px; }
+.cal .on { background:var(--gold); color:var(--gold-ink); font-weight:800; }
+.cal .today { outline:2px solid var(--text); }
+.opts { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; }
+.opt { background:var(--btn); color:var(--btn-text); border:0; border-radius:20px; padding:18px 12px; font-weight:800; font-size:1.05rem; text-align:left; }
+.opt span { display:block; font-size:1.9rem; }
+.tag { background:var(--gold); color:var(--gold-ink); border-radius:10px; padding:1px 9px; font-size:.75rem; font-weight:800; }
+.note { background:var(--line); border-radius:12px; padding:8px 12px; font-size:.9rem; }
+.back { background:none; border:0; color:var(--text); font-weight:800; padding:4px 0; }
+.chat { min-height:220px; max-height:50vh; overflow-y:auto; }
+.msg { padding:9px 13px; border-radius:16px; margin:8px 0; max-width:88%; white-space:pre-wrap; }
+.msg.me { background:var(--btn); color:var(--btn-text); margin-left:auto; }
+.msg.riku { background:var(--line); }
+.compose { display:flex; gap:8px; align-items:center; }
+.compose input { flex:1; }
+.task { display:flex; gap:10px; align-items:center; margin:0; padding:9px 0; border-bottom:1px solid var(--line); font-weight:400; }
+.task input { width:24px; height:24px; flex:none; }
+.task.done span { text-decoration:line-through; text-decoration-thickness:3px; opacity:.6; }
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script>
+/* ==========================================================
+   Words on screen, in English and Hindi
+   ========================================================== */
+const TEXT = {
+  en: {
+    slogan: "to transform students from learners into responsible and socially conscious changemakers",
+    getStarted: "Get Started", createTab: "Create account", loginTab: "Login",
+    name: "Name", dob: "Date of birth", username: "Username", userHint: "needs a letter and an underscore (_)",
+    password: "Password", confirm: "Confirm password", again: "Enter the password again", show: "Show", hide: "Hide",
+    agreePre: "I agree to the", termsLink: "terms and conditions", mustRead: "Please read the terms first.",
+    accept: "I have read and accept", close: "Close",
+    rLen: "At least 8 characters", rLow: "A lowercase letter", rUp: "An uppercase letter", rNum: "A number", rSym: "A special symbol or underscore",
+    eName: "Please enter your name.", eDob: "Please choose your date of birth.", eUser: "Username needs a letter and an underscore (_), with no spaces.",
+    eTaken: "This username is taken. Try another.", ePass: "Please meet every password rule.", eMatch: "The two passwords do not match.",
+    eTerms: "Please read and accept the terms and conditions.", eLogin: "Wrong username or password.",
+    whichClass: "Which class are you in?", tapClass: "Tap your class to begin.", cls: "Class",
+    home: "Home", study: "Study Material", videos: "Watch Videos", doubt: "AI Doubt Solver", worksheet: "AI Worksheet Generator", quiz: "AI Quiz Generator", plan: "Plan Your Day",
+    logout: "Log out", personal: "Personalization", about: "About TRY NGO", born: "Born",
+    welcome: "Welcome", letsLearn: "Let’s learn something new today.", tag: "LEARN · PLAY · GROW",
+    streak: "Streak", days: "days", coverage: "Syllabus coverage", progress: "Progress", todayTasks: "Today’s tasks", of: "of",
+    subjects: "Subjects", book: "NCERT book", bookSoon: "The NCERT {s} book for Class {c} will be added here.", chapters: "Chapters", chapter: "Chapter", sample: "sample",
+    videoNote: "Chapter videos will play right here on this page, without opening YouTube.", soon: "Videos coming soon",
+    rikuTitle: "Riku, your AI study partner", rikuHi: "Hi {n}! I’m Riku, your study partner. Ask me about your lessons. You can type, send a photo or speak.",
+    typeDoubt: "Type your doubt here…", rikuNote: "Riku only helps with study topics. The real AI answers are connected in the next step.",
+    rikuBusy: "Riku’s brain isn’t connected yet. Soon I’ll answer this for you!", rikuPhoto: "I got your photo! Reading photos will work once I’m connected.", noMic: "Speaking is not supported on this browser.",
+    subject: "Subject", questions: "Number of questions", level: "Level", easy: "Easy", medium: "Medium",
+    makeWs: "Create worksheet", startQuiz: "Start quiz", nextStep: "This feature is connected in the next step.",
+    quizNote: "At the end you’ll see your score, star rating and the correct answers to your mistakes.",
+    addTask: "Add a task for today", noTasks: "No tasks yet. Add your first one!", goal: "This month’s study goal", goalPh: "Write your goal for this month",
+    appearance: "Appearance", light: "Light", dark: "Dark", language: "Language", readTerms: "Read terms and conditions",
+    aboutBody: "TRY works to bring positive change to rural communities through entrepreneurship, innovation and education awareness. This learning website is our effort to bring free, quality learning to children in rural areas.",
+    linkSoon: "The website link will be added here.", visit: "Visit our website",
+    termsTitle: "Terms and conditions", draft: "Draft text. Replace it with TRY’s official terms before launch."
+  },
+  hi: {
+    slogan: "विद्यार्थियों को सीखने वालों से ज़िम्मेदार और सामाजिक रूप से जागरूक बदलाव लाने वालों में बदलना",
+    getStarted: "शुरू करें", createTab: "खाता बनाएँ", loginTab: "लॉगिन",
+    name: "नाम", dob: "जन्म तिथि", username: "यूज़रनेम", userHint: "एक अक्षर और एक अंडरस्कोर (_) ज़रूरी है",
+    password: "पासवर्ड", confirm: "पासवर्ड दोबारा लिखें", again: "पासवर्ड फिर से लिखें", show: "दिखाएँ", hide: "छिपाएँ",
+    agreePre: "मैं सहमत हूँ:", termsLink: "नियम और शर्तें", mustRead: "पहले नियम और शर्तें पढ़ें।",
+    accept: "मैंने पढ़ लिया और मैं सहमत हूँ", close: "बंद करें",
+    rLen: "कम से कम 8 अक्षर", rLow: "एक छोटा अक्षर (a-z)", rUp: "एक बड़ा अक्षर (A-Z)", rNum: "एक अंक", rSym: "एक विशेष चिह्न या अंडरस्कोर",
+    eName: "कृपया अपना नाम लिखें।", eDob: "कृपया अपनी जन्म तिथि चुनें।", eUser: "यूज़रनेम में एक अक्षर और एक अंडरस्कोर (_) होना चाहिए, खाली जगह नहीं।",
+    eTaken: "यह यूज़रनेम पहले से लिया जा चुका है।", ePass: "कृपया पासवर्ड के सभी नियम पूरे करें।", eMatch: "दोनों पासवर्ड एक जैसे नहीं हैं।",
+    eTerms: "कृपया नियम और शर्तें पढ़कर स्वीकार करें।", eLogin: "यूज़रनेम या पासवर्ड गलत है।",
+    whichClass: "आप किस कक्षा में हैं?", tapClass: "शुरू करने के लिए अपनी कक्षा चुनें।", cls: "कक्षा",
+    home: "होम", study: "पढ़ाई की सामग्री", videos: "वीडियो देखें", doubt: "एआई डाउट सॉल्वर", worksheet: "एआई वर्कशीट जनरेटर", quiz: "एआई क्विज़ जनरेटर", plan: "अपना दिन बनाएँ",
+    logout: "लॉग आउट", personal: "पसंद बदलें", about: "TRY एनजीओ के बारे में", born: "जन्म",
+    welcome: "स्वागत है", letsLearn: "आओ आज कुछ नया सीखें।", tag: "सीखो · खेलो · बढ़ो",
+    streak: "लगातार दिन", days: "दिन", coverage: "पाठ्यक्रम पूरा", progress: "प्रगति", todayTasks: "आज के काम", of: "में से",
+    subjects: "विषय", book: "एनसीईआरटी की किताब", bookSoon: "कक्षा {c} की एनसीईआरटी {s} की किताब यहाँ जोड़ी जाएगी।", chapters: "अध्याय", chapter: "अध्याय", sample: "नमूना",
+    videoNote: "अध्याय के वीडियो इसी पेज पर चलेंगे, यूट्यूब खोले बिना।", soon: "वीडियो जल्द आएँगे",
+    rikuTitle: "रिकु, आपका एआई पढ़ाई का साथी", rikuHi: "नमस्ते {n}! मैं रिकु हूँ, तुम्हारा पढ़ाई का साथी। अपने पाठों के बारे में पूछो। तुम लिख सकते हो, फोटो भेज सकते हो या बोल सकते हो।",
+    typeDoubt: "अपना सवाल यहाँ लिखो…", rikuNote: "रिकु सिर्फ़ पढ़ाई के विषयों में मदद करता है। असली एआई जवाब अगले चरण में जुड़ेंगे।",
+    rikuBusy: "रिकु अभी जुड़ा नहीं है। जल्द ही मैं इसका जवाब दूँगा!", rikuPhoto: "मुझे तुम्हारी फोटो मिल गई! जुड़ने के बाद मैं फोटो पढ़ सकूँगा।", noMic: "इस ब्राउज़र में बोलना काम नहीं करता।",
+    subject: "विषय", questions: "सवालों की संख्या", level: "स्तर", easy: "आसान", medium: "मध्यम",
+    makeWs: "वर्कशीट बनाएँ", startQuiz: "क्विज़ शुरू करें", nextStep: "यह सुविधा अगले चरण में जुड़ेगी।",
+    quizNote: "अंत में तुम्हें अपना स्कोर, स्टार रेटिंग और गलतियों के सही जवाब दिखेंगे।",
+    addTask: "आज का कोई काम जोड़ें", noTasks: "अभी कोई काम नहीं है। पहला काम जोड़ो!", goal: "इस महीने का पढ़ाई का लक्ष्य", goalPh: "इस महीने का अपना लक्ष्य लिखें",
+    appearance: "रूप-रंग", light: "हल्का", dark: "गहरा", language: "भाषा", readTerms: "नियम और शर्तें पढ़ें",
+    aboutBody: "TRY उद्यमिता, नवाचार और शिक्षा जागरूकता के ज़रिए ग्रामीण समुदायों में सकारात्मक बदलाव लाने का काम करता है। यह लर्निंग वेबसाइट ग्रामीण बच्चों तक मुफ़्त, अच्छी शिक्षा पहुँचाने की हमारी कोशिश है।",
+    linkSoon: "वेबसाइट का लिंक यहाँ जोड़ा जाएगा।", visit: "हमारी वेबसाइट देखें",
+    termsTitle: "नियम और शर्तें", draft: "यह मसौदा है। लॉन्च से पहले TRY के आधिकारिक नियम लगाएँ।"
+  }
+};
+
+/* Terms: one [heading, text] pair per point */
+const TERMS = {
+  en: [
+    ["Who this is for", "This website is made for children in Classes 1 and 2. Children should use it with the knowledge of a parent or guardian."],
+    ["Your account", "Keep your password secret and never share it. If you forget it, it cannot be recovered yet, so a new account may be needed."],
+    ["Your information", "We only ask for your name, date of birth, username and class. Never type a phone number, address or other private details into the AI chat."],
+    ["Using the AI helper", "Riku is for study questions only. Its answers can sometimes be wrong, so check with your teacher. Riku gives hints, not full homework answers."],
+    ["Be kind", "Do not use this website to bully anyone or to share harmful content. Accounts that break these rules may be removed."],
+    ["Lessons and changes", "Lessons come from NCERT books and other learning material, for study use only. We may update these terms or the website and will tell you about important changes."]
+  ],
+  hi: [
+    ["यह किसके लिए है", "यह वेबसाइट कक्षा 1 और 2 के बच्चों के लिए बनी है। बच्चे इसे माता-पिता या अभिभावक की जानकारी में इस्तेमाल करें।"],
+    ["आपका खाता", "अपना पासवर्ड गुप्त रखें और किसी को न बताएँ। भूल जाने पर वह अभी वापस नहीं मिल सकता, इसलिए नया खाता बनाना पड़ सकता है।"],
+    ["आपकी जानकारी", "हम सिर्फ़ आपका नाम, जन्म तिथि, यूज़रनेम और कक्षा माँगते हैं। एआई चैट में फ़ोन नंबर, पता या कोई निजी जानकारी कभी न लिखें।"],
+    ["एआई साथी का इस्तेमाल", "रिकु सिर्फ़ पढ़ाई के सवालों के लिए है। उसके जवाब कभी-कभी गलत हो सकते हैं, इसलिए अपने शिक्षक से जाँच लें। रिकु संकेत देता है, होमवर्क के पूरे जवाब नहीं।"],
+    ["सबके साथ अच्छा व्यवहार", "इस वेबसाइट पर किसी को परेशान न करें और गलत सामग्री साझा न करें। नियम तोड़ने वाले खाते हटाए जा सकते हैं।"],
+    ["पाठ और बदलाव", "पाठ एनसीईआरटी की किताबों और दूसरी सीखने की सामग्री से हैं, जो सिर्फ़ पढ़ाई के लिए हैं। हम इन नियमों या वेबसाइट में बदलाव कर सकते हैं और ज़रूरी बदलावों के बारे में बताएँगे।"]
+  ]
+};
+
+/* ==========================================================
+   Storage
+   Saved in this browser for now. When Supabase is connected,
+   only load() and save() need to change.
+   ========================================================== */
+const STORE_KEY = "try_edu_design_v2";
+const DEFAULTS = { users: {}, current: null, theme: "light", lang: "en" };
+const load = () => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(STORE_KEY)) }; } catch (e) { return { ...DEFAULTS }; } };
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {} };
+const db = load();
+
+/* ==========================================================
+   Constants and small helpers
+   ========================================================== */
+const TRY_SITE = "";          // paste the NGO website address here
+const CHAPTERS = 4;           // placeholder chapters per subject for now
+const SUBJECTS = [["English", "🔤"], ["Maths", "🔢"], ["Hindi", "अ"], ["Computer", "💻"]];
+const MENU = [["home", "🏠"], ["study", "📚"], ["videos", "🎬"], ["doubt", "🤖"], ["worksheet", "📝"], ["quiz", "❓"], ["plan", "✅"]];
+const PASSWORD_RULES = [
+  ["rLen", (p) => p.length >= 8], ["rLow", (p) => /[a-z]/.test(p)], ["rUp", (p) => /[A-Z]/.test(p)],
+  ["rNum", (p) => /\d/.test(p)], ["rSym", (p) => /[^A-Za-z0-9]/.test(p)]
+];
+
+const $ = (selector) => document.querySelector(selector);
+const root = $("#root");
+const t = (key, values = {}) => (TEXT[db.lang][key] ?? TEXT.en[key] ?? key).replace(/\{(\w)\}/g, (_, k) => values[k]);
+const esc = (s) => { const d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; };
+const user = () => db.users[db.current];
+const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
+
+async function hashPassword(text) {
+  try {
+    const buffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("try-" + text));
+    return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) { return btoa(text); }
+}
+
+/* ==========================================================
+   App state and rendering
+   ========================================================== */
+const state = { screen: "landing", mode: "create", page: "home", subject: null, menuOpen: false, chat: [], termsAccepted: false };
+
+function show(screen) { state.screen = screen; render(); }
+
+function render() {
+  document.documentElement.dataset.theme = db.theme;
+  document.documentElement.lang = db.lang;
+  if (db.current && state.screen === "landing") state.screen = "app";
+  const views = { landing: landingView, auth: authView, class: classView, app: appView };
+  root.innerHTML = views[state.screen]();
+  if (state.screen === "auth") checkPassword();
+  window.scrollTo(0, 0);
+}
+
+/* Re-draw the screen without wiping what the child has already typed */
+function renderKeepingInput() {
+  const fields = [...root.querySelectorAll("input, select, textarea")].filter((el) => el.id && el.type !== "file").map((el) => [el.id, el.value, el.checked]);
+  render();
+  fields.forEach(([id, value, checked]) => { const el = document.getElementById(id); if (el) { el.value = value; el.checked = checked; } });
+}
+
+function setLang(lang) { db.lang = lang; save(); renderKeepingInput(); }
+function setTheme(theme) { db.theme = theme; save(); render(); }
+
+const langSwitch = () => `<div class="lang" role="group" aria-label="Language">
+  <button class="${db.lang === "en" ? "on" : ""}" onclick="setLang('en')">EN</button>
+  <button class="${db.lang === "hi" ? "on" : ""}" onclick="setLang('hi')">हिं</button></div>`;
+
+/* ==========================================================
+   Landing
+   ========================================================== */
+function landingView() {
+  return `<section class="landing">${langSwitch()}
+    <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#F7F1E3"/><path d="M48 76V44" stroke="#556B2F" stroke-width="5" stroke-linecap="round"/><path d="M48 52C48 38 38 30 24 30c0 14 10 22 24 22Z" fill="#6E8B3D"/><path d="M48 44c0-12 9-20 22-20 0 12-9 20-22 20Z" fill="#F2B705"/></svg>
+    <h1>Transforming Rural Youth NGO Education</h1>
+    <p>${t("slogan")}</p>
+    <button class="btn gold" onclick="show('auth')">${t("getStarted")}</button>
+  </section>`;
+}
+
+/* ==========================================================
+   Create account and login
+   ========================================================== */
+function passwordField(id, label, placeholder = "") {
+  return `<label for="${id}">${label}</label>
+    <div class="password-row"><input id="${id}" type="password" placeholder="${placeholder}" ${id === "password" && state.mode === "create" ? 'oninput="checkPassword()"' : ""}>
+    <button type="button" onclick="togglePassword('${id}', this)">${t("show")}</button></div>`;
+}
+
+function togglePassword(id, button) {
+  const input = document.getElementById(id), hidden = input.type === "password";
+  input.type = hidden ? "text" : "password";
+  button.textContent = hidden ? t("hide") : t("show");
+}
+
+function authView() {
+  const create = state.mode === "create";
+  return `<section class="panel">${langSwitch()}<div class="box">
+    <div class="switch">
+      <button class="${create ? "on" : ""}" onclick="state.mode='create';renderKeepingInput()">${t("createTab")}</button>
+      <button class="${create ? "" : "on"}" onclick="state.mode='login';renderKeepingInput()">${t("loginTab")}</button>
+    </div>
+    ${create ? `<label for="name">${t("name")}</label><input id="name" autocomplete="off">
+      <label for="dob">${t("dob")}</label><input id="dob" type="date">` : ""}
+    <label for="username">${t("username")}</label>
+    <input id="username" autocapitalize="none" autocomplete="off" ${create ? `placeholder="${t("userHint")}"` : ""}>
+    ${passwordField("password", t("password"))}
+    ${create ? `<ul class="rules" id="rules"></ul>
+      ${passwordField("confirm", t("confirm"), t("again"))}
+      <label class="agree" style="margin-top:14px"><input id="terms" type="checkbox" ${state.termsAccepted ? "checked" : "disabled"}>
+        <span>${t("agreePre")} <button type="button" class="link" onclick="openTerms()">${t("termsLink")}</button></span></label>` : ""}
+    <div class="err" id="err"></div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="${create ? "createAccount()" : "login()"}">${create ? t("createTab") : t("loginTab")}</button>
+  </div></section>
+  <div class="modal hidden" id="termsModal"><div class="sheet">
+    <h2>${t("termsTitle")}</h2><div class="scroll">${termsHTML()}</div>
+    <button class="btn" onclick="acceptTerms()">${t("accept")}</button>
+    <button class="back" style="margin-top:6px" onclick="closeTerms()">${t("close")}</button>
+  </div></div>`;
+}
+
+function termsHTML() {
+  return `<ol>${TERMS[db.lang].map(([title, body]) => `<li style="margin-bottom:10px"><b>${title}</b><br>${body}</li>`).join("")}</ol>`;
+}
+function openTerms() { $("#termsModal").classList.remove("hidden"); }
+function closeTerms() { $("#termsModal").classList.add("hidden"); }
+function acceptTerms() {
+  state.termsAccepted = true;
+  const box = $("#terms"); box.disabled = false; box.checked = true;
+  closeTerms();
+}
+
+function checkPassword() {
+  const list = $("#rules"); if (!list) return;
+  const typed = $("#password").value;
+  list.innerHTML = PASSWORD_RULES.map(([key, test]) => `<li class="${test(typed) ? "ok" : ""}">${test(typed) ? "✔" : "○"} ${t(key)}</li>`).join("");
+}
+
+async function createAccount() {
+  const name = $("#name").value.trim(), dob = $("#dob").value, username = $("#username").value.trim(), password = $("#password").value;
+  const fail = (key) => { $("#err").textContent = t(key); };
+
+  if (!name) return fail("eName");
+  if (!dob || dob > dayKey()) return fail("eDob");
+  if (!/[A-Za-z]/.test(username) || !username.includes("_") || /\s/.test(username)) return fail("eUser");
+  if (db.users[username.toLowerCase()]) return fail("eTaken");
+  if (!PASSWORD_RULES.every(([, test]) => test(password))) return fail("ePass");
+  if (password !== $("#confirm").value) return fail("eMatch");
+  if (!state.termsAccepted) return fail("eTerms");
+
+  const key = username.toLowerCase();
+  db.users[key] = { name, dob, username, hash: await hashPassword(key + password), cls: null, days: [], done: {}, tasks: [], goal: "" };
+  db.current = key;
+  save(); show("class");
+}
+
+async function login() {
+  const key = $("#username").value.trim().toLowerCase(), account = db.users[key];
+  if (!account || account.hash !== await hashPassword(key + $("#password").value)) return void ($("#err").textContent = t("eLogin"));
+  db.current = key; save(); show(account.cls ? "app" : "class");
+}
+
+function logout() { db.current = null; state.menuOpen = false; state.termsAccepted = false; save(); show("landing"); }
+
+/* ==========================================================
+   Class pick
+   ========================================================== */
+function classView() {
+  return `<section class="panel">${langSwitch()}<div class="box" style="text-align:center">
+    <h2>${t("whichClass")}</h2><p>${t("tapClass")}</p>
+    <div class="classes"><button onclick="setClass(1)">${t("cls")} 1</button><button onclick="setClass(2)">${t("cls")} 2</button></div>
+  </div></section>`;
+}
+function setClass(n) { user().cls = n; save(); state.page = "home"; show("app"); }
+
+/* ==========================================================
+   Streak and syllabus coverage
+   ========================================================== */
+function markToday() { const u = user(), today = dayKey(); if (!u.days.includes(today)) { u.days.push(today); save(); } }
+
+function streak() {
+  const days = new Set(user().days); let count = 0, day = new Date();
+  if (!days.has(dayKey(day))) day.setDate(day.getDate() - 1);
+  while (days.has(dayKey(day))) { count++; day.setDate(day.getDate() - 1); }
+  return count;
+}
+function subjectProgress(subject) {
+  let done = 0; for (let i = 1; i <= CHAPTERS; i++) if (user().done[subject + i]) done++;
+  return Math.round(done * 100 / CHAPTERS);
+}
+const coverage = () => Math.round(SUBJECTS.reduce((sum, [s]) => sum + subjectProgress(s), 0) / SUBJECTS.length);
+
+function calendarHTML() {
+  const now = new Date(), year = now.getFullYear(), month = now.getMonth(), active = new Set(user().days);
+  const firstWeekday = new Date(year, month, 1).getDay(), lastDate = new Date(year, month + 1, 0).getDate();
+  const weekdays = (db.lang === "hi" ? ["र", "सो", "मं", "बु", "गु", "शु", "श"] : ["S", "M", "T", "W", "T", "F", "S"]);
+  let cells = weekdays.map((d) => `<b>${d}</b>`).join("") + "<span></span>".repeat(firstWeekday);
+  for (let d = 1; d <= lastDate; d++) {
+    const on = active.has(dayKey(new Date(year, month, d, 12)));
+    cells += `<span class="${on ? "on" : ""} ${d === now.getDate() ? "today" : ""}">${on ? "🔥" : d}</span>`;
+  }
+  return `<div class="cal">${cells}</div>`;
+}
+
+/* ==========================================================
+   App shell: banner, sidebar, page
+   ========================================================== */
+const BANNER_ART = `<svg class="art" viewBox="0 0 320 210" aria-hidden="true">
+  <circle cx="262" cy="52" r="30" fill="#F2B705"/><circle cx="262" cy="52" r="43" fill="none" stroke="#F2B705" stroke-width="7" stroke-dasharray="3 13" stroke-linecap="round"/>
+  <path d="M52 196A108 108 0 0 1 268 196" fill="none" stroke="#E8795A" stroke-width="12"/><path d="M66 196A94 94 0 0 1 254 196" fill="none" stroke="#F2B705" stroke-width="12"/>
+  <path d="M80 196A80 80 0 0 1 240 196" fill="none" stroke="#8FB04A" stroke-width="12"/><path d="M94 196A66 66 0 0 1 226 196" fill="none" stroke="#7EC8E3" stroke-width="12"/>
+  <g fill="#F7F1E3"><ellipse cx="62" cy="52" rx="28" ry="14"/><ellipse cx="84" cy="44" rx="20" ry="14"/><ellipse cx="42" cy="56" rx="16" ry="10"/></g>
+  <rect x="104" y="170" width="104" height="20" rx="5" fill="#E8795A"/><rect x="112" y="151" width="92" height="20" rx="5" fill="#7EC8E3"/><rect x="100" y="132" width="98" height="20" rx="5" fill="#F2B705"/>
+  <path d="M112 180h86M120 161h72M108 142h76" stroke="#ffffff88" stroke-width="2"/>
+  <circle cx="150" cy="100" r="27" fill="#FFD7A8"/><path d="M123 96A27 27 0 0 1 177 96Q150 82 123 96Z" fill="#3B2A1A"/>
+  <circle cx="141" cy="104" r="3" fill="#3B2A1A"/><circle cx="159" cy="104" r="3" fill="#3B2A1A"/><path d="M141 113Q150 122 159 113" fill="none" stroke="#3B2A1A" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="133" cy="112" r="4" fill="#F4A58A"/><circle cx="167" cy="112" r="4" fill="#F4A58A"/>
+  <path d="M118 78L150 64L182 78L150 92Z" fill="#2B3318"/><path d="M182 78v18" stroke="#F2B705" stroke-width="3"/><circle cx="182" cy="98" r="3.5" fill="#F2B705"/>
+  <g transform="rotate(-32 246 150)"><rect x="214" y="144" width="66" height="13" rx="2" fill="#F2B705"/><rect x="214" y="144" width="11" height="13" fill="#E8795A"/><path d="M280 144l17 6.5-17 6.5Z" fill="#FFD7A8"/></g>
+  <path d="M34 190c0-16 8-26 22-30 0 16-8 26-22 30Z" fill="#8FB04A"/><path d="M34 190c2-12-2-22-12-28 -2 14 2 24 12 28Z" fill="#6E8B3D"/>
+  <g fill="#F7F1E3" font-size="20"><text x="22" y="112">★</text><text x="226" y="112">★</text><text x="286" y="120" font-size="15">★</text></g>
+  <circle cx="200" cy="36" r="4" fill="#E8795A"/><circle cx="118" cy="26" r="3" fill="#7EC8E3"/><circle cx="300" cy="170" r="4" fill="#F2B705"/>
+</svg>`;
+
+function appView() {
+  const u = user(); markToday();
+  const pages = { home: homeView, study: studyView, videos: videosView, doubt: doubtView, worksheet: worksheetView, quiz: quizView, plan: planView, personal: personalView, about: aboutView, terms: termsView };
+  const navButton = (id, icon, label) => `<button class="${state.page === id ? "on" : ""}" onclick="goTo('${id}')">${icon} ${label}</button>`;
+
+  return `<button class="menu-btn" aria-label="Menu" onclick="toggleMenu()">⋮</button>
+  <header class="banner">${langSwitch()}
+    <div><h1>Transforming Rural Youth NGO Education</h1><small>${t("tag")}</small></div>${BANNER_ART}
+  </header>
+  ${state.menuOpen ? '<div class="veil" onclick="toggleMenu()"></div>' : ""}
+  <aside class="side ${state.menuOpen ? "open" : ""}">
+    <div class="profile"><div class="avatar">${esc(u.name.charAt(0).toUpperCase())}</div>
+      <div>${esc(u.name)}<small>@${esc(u.username)}</small><small>${t("born")}: ${esc(u.dob)}</small><small>${t("cls")} ${u.cls}</small></div></div>
+    <nav>${MENU.map(([id, icon]) => navButton(id, icon, t(id === "doubt" ? "doubt" : id))).join("")}
+      <hr>
+      <button onclick="logout()">🚪 ${t("logout")}</button>
+      ${navButton("personal", "🎨", t("personal"))}
+      ${navButton("about", "ℹ️", t("about"))}
+    </nav>
+  </aside>
+  <main>${pages[state.page]()}</main>`;
+}
+function toggleMenu() { state.menuOpen = !state.menuOpen; render(); }
+function goTo(page) { state.page = page; state.subject = null; state.menuOpen = false; render(); }
+
+/* ==========================================================
+   Pages
+   ========================================================== */
+function homeView() {
+  const u = user(), doneTasks = u.tasks.filter((x) => x.done).length;
+  const clipboard = `<svg viewBox="0 0 120 130" aria-hidden="true"><rect x="14" y="14" width="92" height="108" rx="12" fill="#F7F1E3"/><rect x="40" y="6" width="40" height="18" rx="8" fill="#F2B705"/>${[0, 1, 2].map((i) => `<rect x="30" y="${42 + i * 26}" width="14" height="14" rx="3" fill="none" stroke="#556B2F" stroke-width="3"/><path d="M33 ${49 + i * 26}l4 4 7-9" fill="none" stroke="#2E8B3E" stroke-width="3.5" stroke-linecap="round"/><rect x="54" y="${46 + i * 26}" width="38" height="6" rx="3" fill="#556B2F"/>`).join("")}</svg>`;
+  return `<div class="welcome"><div><h2>${t("welcome")} ${esc(u.name)}!</h2><p>${t("cls")} ${u.cls} · ${t("letsLearn")}</p></div>${clipboard}</div>
+  <div class="grid">
+    <div class="card"><div class="row"><h3>${t("streak")}</h3><b>🔥 ${streak()} ${t("days")}</b></div>${calendarHTML()}</div>
+    <div class="card"><div class="row"><h3>${t("coverage")}</h3><b>${coverage()}%</b></div><div class="meter"><i style="width:${coverage()}%"></i></div>
+      <h3 style="margin-top:14px">${t("progress")}</h3>
+      ${SUBJECTS.map(([s]) => `<div class="row" style="margin-top:6px"><span>${s}</span><b>${subjectProgress(s)}%</b></div><div class="meter" style="height:9px"><i style="width:${subjectProgress(s)}%"></i></div>`).join("")}</div>
+    <div class="card"><div class="row"><h3>${t("todayTasks")}</h3><b>${doneTasks} ${t("of")} ${u.tasks.length}</b></div>
+      <div class="meter" style="margin-top:8px"><i style="width:${u.tasks.length ? doneTasks * 100 / u.tasks.length : 0}%"></i></div></div>
+  </div>
+  <div class="opts">${MENU.slice(1).map(([id, icon]) => `<button class="opt" onclick="goTo('${id}')"><span>${icon}</span>${t(id)}</button>`).join("")}</div>`;
+}
+
+function studyView() {
+  if (!state.subject) return `<h2>${t("study")}</h2><div class="opts">${SUBJECTS.map(([s, icon]) => `<button class="opt" onclick="state.subject='${s}';render()"><span>${icon}</span>${s}</button>`).join("")}</div>`;
+  const subject = state.subject, u = user();
+  return `<button class="back" onclick="state.subject=null;render()">← ${t("subjects")}</button><h2>${subject} · ${t("cls")} ${u.cls}</h2>
+  <div class="card"><h3>${t("book")}</h3><div class="note">${t("bookSoon", { s: subject, c: u.cls })}</div></div>
+  <div class="card"><h3>${t("chapters")}</h3>${Array.from({ length: CHAPTERS }, (_, i) => `<label class="task ${u.done[subject + (i + 1)] ? "done" : ""}"><input type="checkbox" ${u.done[subject + (i + 1)] ? "checked" : ""} onchange="toggleChapter('${subject}${i + 1}', this.checked)"><span>${t("chapter")} ${i + 1} <span class="tag">${t("sample")}</span></span></label>`).join("")}</div>`;
+}
+function toggleChapter(key, on) { if (on) user().done[key] = 1; else delete user().done[key]; save(); render(); }
+
+function videosView() {
+  return `<h2>${t("videos")}</h2><div class="card"><div class="note">${t("videoNote")}</div></div>
+  <div class="opts">${SUBJECTS.map(([s, icon]) => `<div class="card"><h3>${icon} ${s}</h3><div class="note">${t("soon")}</div></div>`).join("")}</div>`;
+}
+
+/* AI pages are design only for now; the AI helper is connected in a later step */
+function doubtView() {
+  const log = state.chat.length ? state.chat.map((m) => `<div class="msg ${m.me ? "me" : "riku"}">${esc(m.text)}</div>`).join("") : `<div class="msg riku">${t("rikuHi", { n: esc(user().name) })}</div>`;
+  return `<h2>🤖 ${t("rikuTitle")}</h2><div class="card"><div class="chat" id="chat">${log}</div></div>
+  <div class="compose"><input id="ask" placeholder="${t("typeDoubt")}" onkeydown="if(event.key==='Enter')sendDoubt()">
+    <button class="round" onclick="$('#photo').click()">📷</button><input id="photo" type="file" accept="image/*" class="hidden" onchange="sendPhoto(this)">
+    <button class="round" onclick="speak()">🎤</button><button class="round" onclick="sendDoubt()">➤</button></div>
+  <p class="note" style="margin-top:12px">${t("rikuNote")}</p>`;
+}
+function addChat(me, text) { state.chat.push({ me, text }); render(); const box = $("#chat"); if (box) box.scrollTop = box.scrollHeight; }
+function sendDoubt() { const text = $("#ask").value.trim(); if (!text) return; addChat(true, text); addChat(false, t("rikuBusy")); }
+function sendPhoto(input) { if (input.files[0]) { addChat(true, "📷 " + input.files[0].name); addChat(false, t("rikuPhoto")); } }
+function speak() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return alert(t("noMic"));
+  const mic = new Recognition(); mic.lang = db.lang === "hi" ? "hi-IN" : "en-IN";
+  mic.onresult = (e) => { $("#ask").value = e.results[0][0].transcript; };
+  mic.start();
+}
+
+function chapterPicker() {
+  const u = user();
+  return `<label>${t("cls")}</label><select><option ${u.cls === 1 ? "selected" : ""}>1</option><option ${u.cls === 2 ? "selected" : ""}>2</option></select>
+    <label>${t("subject")}</label><select>${SUBJECTS.map(([s]) => `<option>${s}</option>`).join("")}</select>
+    <label>${t("chapter")}</label><select>${Array.from({ length: CHAPTERS }, (_, i) => `<option>${t("chapter")} ${i + 1}</option>`).join("")}</select>`;
+}
+function worksheetView() {
+  return `<h2>📝 ${t("worksheet")}</h2><div class="card">${chapterPicker()}<button class="btn" style="margin-top:14px" onclick="alert(t('nextStep'))">${t("makeWs")}</button></div>`;
+}
+function quizView() {
+  return `<h2>❓ ${t("quiz")}</h2><div class="card">${chapterPicker()}
+    <label>${t("questions")}</label><select><option>5</option><option>10</option></select>
+    <label>${t("level")}</label><select><option>${t("easy")}</option><option>${t("medium")}</option></select>
+    <button class="btn" style="margin-top:14px" onclick="alert(t('nextStep'))">${t("startQuiz")}</button>
+    <p class="note" style="margin-top:12px">${t("quizNote")}</p></div>`;
+}
+
+function planView() {
+  const u = user();
+  return `<h2>✅ ${t("plan")}</h2>
+  <div class="card"><div class="compose"><input id="task" placeholder="${t("addTask")}" onkeydown="if(event.key==='Enter')addTask()"><button class="round" onclick="addTask()">+</button></div>
+    ${u.tasks.map((task, i) => `<label class="task ${task.done ? "done" : ""}"><input type="checkbox" ${task.done ? "checked" : ""} onchange="toggleTask(${i})"><span>${esc(task.text)}</span></label>`).join("") || `<p class="note" style="margin-top:12px">${t("noTasks")}</p>`}</div>
+  <div class="card"><h3>${t("goal")}</h3><textarea rows="3" placeholder="${t("goalPh")}" oninput="user().goal=this.value;save()">${esc(u.goal)}</textarea></div>`;
+}
+function addTask() { const text = $("#task").value.trim(); if (!text) return; user().tasks.push({ text, done: false }); save(); render(); }
+function toggleTask(i) { const task = user().tasks[i]; task.done = !task.done; save(); render(); }
+
+function personalView() {
+  const pick = (current, value) => `class="${current === value ? "on" : ""}"`;
+  return `<h2>🎨 ${t("personal")}</h2>
+  <div class="card"><h3>${t("appearance")}</h3><div class="switch" style="max-width:320px">
+    <button ${pick(db.theme, "light")} onclick="setTheme('light')">☀️ ${t("light")}</button><button ${pick(db.theme, "dark")} onclick="setTheme('dark')">🌙 ${t("dark")}</button></div></div>
+  <div class="card"><h3>${t("language")}</h3><div class="switch" style="max-width:320px">
+    <button ${pick(db.lang, "en")} onclick="setLang('en')">English</button><button ${pick(db.lang, "hi")} onclick="setLang('hi')">हिन्दी</button></div></div>
+  <div class="card"><button class="btn" onclick="goTo('terms')">${t("readTerms")}</button></div>`;
+}
+function aboutView() {
+  return `<h2>ℹ️ ${t("about")}</h2><div class="card"><p>${t("aboutBody")}</p>
+    ${TRY_SITE ? `<a class="btn" style="display:inline-block;text-decoration:none" href="${TRY_SITE}" target="_blank" rel="noopener">${t("visit")}</a>` : `<div class="note">${t("linkSoon")}</div>`}
+    <p><button class="back" onclick="goTo('terms')">${t("readTerms")} →</button></p></div>`;
+}
+function termsView() {
+  return `<h2>${t("termsTitle")}</h2><div class="card"><div class="note">${t("draft")}</div>${termsHTML()}</div>`;
+}
+
+render();
+</script>
+</body>
+</html>
